@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWIDI WATCHES - Montres de Luxe</title>
+    <style>
+        /* --- Style Général --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background-color: #111;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        /* --- Animation dyal l-Logo o l-Ktaba --- */
+        .brand-container {
+            display: inline-block;
+            animation: floatAnim 3s ease-in-out infinite;
+            cursor: pointer;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo-img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .brand-name {
+            font-size: 1.4rem;
+            letter-spacing: 3px;
+            color: #d4af37;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            padding-top: 15px;
+        }
+
+        nav ul li { margin: 0 12px; position: relative; } /* position relative l-dropdown */
+        nav ul li a { color: #fff; text-decoration: none; font-size: 0.9rem; font-weight: bold; cursor: pointer; padding: 10px 0; display: inline-block; }
+        nav ul li a:hover { color: #d4af37; }
+
+        /* --- MENU DROPDOWN --- */
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            min-width: 150px;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .dropdown li { margin: 0; width: 100%; text-align: left; }
+        .dropdown li a { padding: 10px 15px; display: block; font-size: 0.85rem; width: 100%; }
+        .dropdown li a:hover { background-color: #222; color: #d4af37; }
+
+        /* Khlli l-dropdown yban fach t-hoveri l-li */
+        nav ul li:hover .dropdown { display: block; }
+
+        .shipping-banner {
+            background: #d4af37;
+            color: #000;
+            text-align: center;
+            padding: 6px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        main {
+            padding: 20px 10px;
+            max-width: 900px;
+            margin: 0 auto;
+            flex: 1;
+            width: 100%;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .content-section.active { display: block; }
+
+        /* --- Produits Style & Selection Effect --- */
+        .product-item {
+            background: #111;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #222;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .product-item:hover {
+            background: #1a1a1a;
+            border-color: #d4af37;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.15);
+        }
+
+        .product-left { display: flex; align-items: center; flex: 1; }
+
+        .product-image { 
+            width: 80px; 
+            height: 80px; 
+            object-fit: cover; 
+            border-radius: 8px; 
+            cursor: zoom-in;
+        }
+
+        .product-info { margin-left: 15px; }
+        .product-info h3 { font-size: 1.1rem; }
+        .price { color: #d4af37; font-weight: bold; margin-top: 5px; }
+        .free-delivery { font-size: 0.75rem; color: #2ecc71; }
+
+        .buy-button {
+            padding: 10px 15px;
+            background: #d4af37;
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .buy-button:hover {
+            background: #fff;
+            transform: scale(1.05);
+        }
+
+        /* --- Modals --- */
+        #orderModal, #imageModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #111;
+            padding: 25px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid #d4af37;
+            text-align: center;
+        }
+
+        .modal-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #d4af37;
+            margin-bottom: 10px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+        }
+
+        .confirm-btn {
+            width: 100%;
+            padding: 12px;
+            background: #d4af37;
+            border: none;
+            color: #000;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        footer {
+            background: #111;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            border-top: 1px solid #222;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="shipping-banner">🚚 Livraison Gratuite Partout au Maroc</div>
+
+    <header>
+        <div class="brand-container" onclick="showSection('accueil')">
+            <img src="10.jpeg" alt="SWIDI Logo" class="logo-img">
+            <div class="brand-name">Swidi Watches</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a onclick="showSection('accueil')">Accueil</a></li>
+                <li>
+                    <a>Produits ▼</a>
+                    <ul class="dropdown">
+                        <li><a onclick="showSection('tissot')">Tissot</a></li>
+                        <li><a onclick="showSection('rolex')">Rolex</a></li>
+                        <li><a onclick="showSection('patek')">Patek</a></li>
+                    </ul>
+                </li>
+                <li><a onclick="showSection('contact')">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="accueil" class="content-section active">
+            <div style="text-align: center; padding: 20px;">
+                <h2 style="color: #d4af37;">Bienvenue chez Swidi Watches</h2><br>
+                <p style="color: #ccc;">Ici vous trouverez les plus belles montres à prix abordables. La Livraison est Gratuite</p>
+            </div>
+        </section>
+
+        <section id="tissot" class="content-section">
+            <h2 style="text-align:center; margin-bottom:20px; color:#d4af37;">Tissot Collection</h2>
+             <div class="product-item">
+                <div class="product-left">
+                    <img src="180.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('180.jpeg')">
+                    <div class="product-info">
+                        <h3>Tissot PRX</h3>
+                        <p class="price">180 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Tissot PRX')">Acheter</button>
+            </div>
+            <div class="product-item">
+                <div class="product-left">
+                    <img src="181.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('181.jpeg')">
+                    <div class="product-info">
+                        <h3>Tissot PRX</h3>
+                        <p class="price">180 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Tissot PRX')">Acheter</button>
+            </div>
+        </section>
+        
+
+        <section id="rolex" class="content-section">
+            <h2 style="text-align:center; margin-bottom:20px; color:#d4af37;">Rolex Collection</h2>
+            <div class="product-item">
+                <div class="product-left">
+                    <img src="190.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('190.jpeg')">
+                    <div class="product-info">
+                        <h3>Rolex Submariner</h3>
+                        <p class="price">190 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Rolex Submariner')">Acheter</button>
+            </div>
+            <div class="product-item">
+                <div class="product-left">
+                    <img src="191.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('191.jpeg')">
+                    <div class="product-info">
+                        <h3>Rolex Submariner</h3>
+                        <p class="price">190 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Rolex Submariner')">Acheter</button>
+            </div>
+            <div class="product-item">
+                <div class="product-left">
+                    <img src="182.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('182.jpeg')">
+                    <div class="product-info">
+                        <h3>Rolex Submariner</h3>
+                        <p class="price">180 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Rolex Submariner')">Acheter</button>
+            </div>
+            <div class="product-item">
+                <div class="product-left">
+                    <img src="6.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('6.jpeg')">
+                    <div class="product-info">
+                        <h3>Rolex Submariner</h3>
+                        <p class="price">180 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Rolex Submariner')">Acheter</button>
+            </div>
+        </section>
+
+        <section id="patek" class="content-section">
+            <h2 style="text-align:center; margin-bottom:20px; color:#d4af37;">Patek Philippe Collection</h2>
+             <div class="product-item">
+                <div class="product-left">
+                    <img src="186.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('186.jpeg')">
+                    <div class="product-info">
+                        <h3>Patek Nautilus</h3>
+                        <p class="price">185 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Patek Nautilus')">Acheter</button>
+            </div>
+             <div class="product-item">
+                <div class="product-left">
+                    <img src="185.jpeg" class="product-image" onclick="event.stopPropagation(); openZoom('185.jpeg')">
+                    <div class="product-info">
+                        <h3>Patek Nautilus</h3>
+                        <p class="price">185 DH</p>
+                        <p class="free-delivery">Livraison Gratuite</p>
+                    </div>
+                </div>
+                <button class="buy-button" onclick="event.stopPropagation(); openOrder('Patek Nautilus')">Acheter</button>
+            </div>
+        </section>
+
+        <section id="contact" class="content-section">
+            <div style="text-align: center; padding: 20px;">
+                <h2>Contactez-nous</h2>
+                <p style="font-size: 1.5rem; color: #d4af37; margin-top: 20px;">📞 +212 615 339 616</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="orderModal">
+        <div class="modal-content">
+            <img src="10.jpeg" class="modal-logo">
+            <h3 style="color:#d4af37">Commande Rapide</h3>
+            <p id="selectedProduct" style="margin: 10px 0; font-size: 0.9rem; font-weight: bold;"></p>
+            <input type="text" id="userName" placeholder="Nom Complet" required>
+            <input type="text" id="userAddress" placeholder="Votre Ville et Adresse" required>
+            <button class="confirm-btn" onclick="sendWhatsApp()">Commander via WhatsApp</button>
+            <button onclick="closeOrder()" style="background:none; border:none; color:#666; cursor:pointer; margin-top:15px;">Fermer</button>
+        </div>
+    </div>
+
+    <div id="imageModal" onclick="closeZoom()">
+        <img id="zoomedImg" src="" style="max-width: 90%; max-height: 80vh; border: 2px solid #d4af37; border-radius: 10px;">
+    </div>
+
+    <footer>
+        <p>&copy; 2026 SWIDI WATCHES. Tous droits réservés.</p>
+    </footer>
+
+    <script>
+        let currentProduct = "";
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function openOrder(productName) {
+            currentProduct = productName;
+            document.getElementById('selectedProduct').innerText = productName;
+            document.getElementById('orderModal').style.display = 'flex';
+        }
+
+        function closeOrder() { document.getElementById('orderModal').style.display = 'none'; }
+        function openZoom(imgSrc) { document.getElementById('zoomedImg').src = imgSrc; document.getElementById('imageModal').style.display = 'flex'; }
+        function closeZoom() { document.getElementById('imageModal').style.display = 'none'; }
+
+        function sendWhatsApp() {
+            const name = document.getElementById('userName').value;
+            const address = document.getElementById('userAddress').value;
+            if(!name || !address) { alert("Remplissez vos infos svp"); return; }
+            const msg = `Bonjour SWIDI WATCHES,\n\nJe souhaite commander :\n- Modèle: ${currentProduct}\n- Nom: ${name}\n- Adresse: ${address}\n- Prix: 156 DH`;
+            window.open(`https://wa.me/+212615339616?text=${encodeURIComponent(msg)}`, '_blank');
+            closeOrder();
+        }
+    </script>
+</body>
+</html>
